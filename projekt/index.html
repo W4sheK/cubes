@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tajné slovo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f9f5f6;
+        }
+        .box {
+            text-align: center;
+            background: #ffffff;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            max-width: 360px;
+            width: 90%;
+        }
+        input {
+            width: 100%;
+            padding: 0.7rem;
+            font-size: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+            margin-bottom: 1rem;
+        }
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            font-size: 1rem;
+            border: none;
+            border-radius: 8px;
+            background-color: #d63384;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #b8256e;
+        }
+        .error {
+            color: #c92a2a;
+            margin-top: 0.8rem;
+            min-height: 1.2em;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1>Zadej heslo</h1>
+        <form id="word_form">
+            <input
+                type="text"
+                id="word_input"
+                placeholder="Zadej heslo..."
+                autocomplete="off"
+                required
+            >
+            <button type="submit">Otevřít</button>
+        </form>
+        <p id="error_msg" class="error"></p>
+    </div>
+
+    <script>
+        const word_form = document.getElementById("word_form");
+        const word_input = document.getElementById("word_input");
+        const error_msg = document.getElementById("error_msg");
+
+        function normalize_word(text) {
+            return text
+                .trim()
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "");
+        }
+
+        // TODO: Doplň svá hesla (malými písmeny, bez háčků a čárek)
+        const routes = {
+        "milujutenadevselasko": "kvetinac.html",
+        "jajajemojezivotnispirznenaduse": "orchidej.html"
+        };
+
+        word_form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const clean_word = normalize_word(word_input.value);
+
+            if (routes[clean_word]) {
+                window.location.href = routes[clean_word];
+            } else {
+                error_msg.textContent = "Špatné heslo bobí, zkus to znovu.";
+            }
+        });
+    </script>
+</body>
+</html>
