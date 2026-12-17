@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tajné slovo</title>
+    <title>Tajný hash</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -20,13 +20,13 @@
             padding: 2rem;
             border-radius: 12px;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-            max-width: 360px;
+            max-width: 380px;
             width: 90%;
         }
         input {
             width: 100%;
             padding: 0.7rem;
-            font-size: 1rem;
+            font-size: 0.95rem;
             border: 1px solid #ccc;
             border-radius: 8px;
             box-sizing: border-box;
@@ -51,16 +51,72 @@
             min-height: 1.2em;
             font-size: 0.9rem;
         }
+
+        /* Tlačítko v rohu */
+        .hint_btn {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background-color: #212529;
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+            z-index: 10;
+        }
+        .hint_btn:hover {
+            background-color: #343a40;
+        }
+
+        /* Vyskakovací okno (modal) */
+        .modal_backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+        }
+        .modal_backdrop.open {
+            display: flex;
+        }
+        .modal_box {
+            background: #ffffff;
+            padding: 1.5rem;
+            border-radius: 12px;
+            max-width: 340px;
+            width: 88%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        }
+        .modal_box h2 {
+            margin-top: 0;
+            font-size: 1.2rem;
+        }
+        .modal_box p {
+            color: #444;
+            line-height: 1.5;
+            margin-bottom: 1.2rem;
+        }
+        .close_btn {
+            width: auto;
+            padding: 0.55rem 1.2rem;
+            font-size: 0.95rem;
+        }
     </style>
 </head>
 <body>
     <div class="box">
-        <h1>Zadej heslo</h1>
+        <h1>Zadej hash</h1>
         <form id="word_form">
             <input
                 type="text"
                 id="word_input"
-                placeholder="Zadej heslo..."
+                placeholder="Vlož hash..."
                 autocomplete="off"
                 required
             >
@@ -69,33 +125,58 @@
         <p id="error_msg" class="error"></p>
     </div>
 
+    <button type="button" id="hint_btn" class="hint_btn" title="Nápověda k šifrování">?</button>
+
+    <div id="hint_modal" class="modal_backdrop" aria-hidden="true">
+        <div class="modal_box">
+            <h2>Nápověda</h2>
+            <p>
+                Zadaný text se ověřuje jako <strong>SHA-256</strong> hash (64 znaků v hexadecimálním zápisu).
+            </p>
+            <button type="button" id="close_modal_btn" class="close_btn">Zavřít</button>
+        </div>
+    </div>
+
     <script>
         const word_form = document.getElementById("word_form");
         const word_input = document.getElementById("word_input");
         const error_msg = document.getElementById("error_msg");
 
-        function normalize_word(text) {
-            return text
-                .trim()
-                .toLowerCase()
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "");
-        }
+        const hint_btn = document.getElementById("hint_btn");
+        const hint_modal = document.getElementById("hint_modal");
+        const close_modal_btn = document.getElementById("close_modal_btn");
 
-        // TODO: Doplň svá hesla (malými písmeny, bez háčků a čárek)
-        const routes = {
-        "milujutenadevselasko": "kvetinac.html",
-        "jajajemojezivotnispriznenaduse": "orchidej.html"
+        const hash_routes = {
+            "e9ec386127320f099be54eb4b8041346007d9c8cef29bfdeb1fa3b13526ca871": "orchidej.html",
+            "02d859f9bfb4a15b0f16f8e550524f647ce85ccf674cf6b4e8f4cd9d641a4d48": "kvetinac.html"
         };
 
         word_form.addEventListener("submit", function (event) {
             event.preventDefault();
-            const clean_word = normalize_word(word_input.value);
+            const entered_hash = word_input.value.trim().toLowerCase();
 
-            if (routes[clean_word]) {
-                window.location.href = routes[clean_word];
+            if (hash_routes[entered_hash]) {
+                window.location.href = hash_routes[entered_hash];
             } else {
-                error_msg.textContent = "Špatné heslo bobí, zkus to znovu.";
+                error_msg.textContent = "Špatný hash bobí, zkus to znovu.";
+            }
+        });
+
+        hint_btn.addEventListener("click", function () {
+            hint_modal.classList.add("open");
+            hint_modal.setAttribute("aria-hidden", "false");
+        });
+
+        function close_modal() {
+            hint_modal.classList.remove("open");
+            hint_modal.setAttribute("aria-hidden", "true");
+        }
+
+        close_modal_btn.addEventListener("click", close_modal);
+
+        hint_modal.addEventListener("click", function (event) {
+            if (event.target === hint_modal) {
+                close_modal();
             }
         });
     </script>
